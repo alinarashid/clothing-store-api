@@ -7,6 +7,7 @@ import org.springframework.test.context.jdbc.Sql;
 import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,5 +30,21 @@ class ProductServiceTest
 
         // Assert
         assertEquals(3, results.size());
+    }
+
+    @Test
+    public void update_shouldSave_newStock()
+    {
+        // Arrange
+        ProductService productService = new ProductService(productRepository);
+        int id = productRepository.findByCategoryId(1).get(0).getProductId();
+        Product changes = new Product(0, "Smartphone", new BigDecimal("499.99"), 1,
+                "A smartphone.", "Black", 99, false, "smartphone.jpg");
+
+        // Act
+        productService.update(id, changes);
+
+        // Assert
+        assertEquals(99, productService.getById(id).getStock());
     }
 }
