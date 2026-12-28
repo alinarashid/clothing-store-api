@@ -112,4 +112,10 @@ public class ShoppingCartService
 
         return getByUserId(userId);
     }
+
+    // Remove one product from the user's cart
+    public ShoppingCart removeProduct(int userId, int productId)
+    {
+        return updateQuantity(userId, productId, 0);
+    }
 }
