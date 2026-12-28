@@ -97,8 +97,17 @@ public class ShoppingCartService
         // Only update it if it's in the cart
         if (item != null)
         {
-            item.setQuantity(quantity);
-            shoppingCartRepository.save(item);
+            if (quantity <= 0)
+            {
+                // Nothing left, so remove it from the cart
+                shoppingCartRepository.delete(item);
+            }
+            else
+            {
+                // Save the new quantity
+                item.setQuantity(quantity);
+                shoppingCartRepository.save(item);
+            }
         }
 
         return getByUserId(userId);
