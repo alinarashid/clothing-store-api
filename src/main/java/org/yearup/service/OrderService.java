@@ -3,6 +3,10 @@ package org.yearup.service;
 import org.springframework.stereotype.Service;
 import org.yearup.repository.OrderLineItemRepository;
 import org.yearup.repository.OrderRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.yearup.models.Order;
+import org.yearup.models.ShoppingCart;
 
 // Turns a customer's cart into an order
 @Service
@@ -25,4 +29,20 @@ public class OrderService
         this.orderRepository = orderRepository;
         this.orderLineItemRepository = orderLineItemRepository;
     }
+
+    // Turn the user's cart into an order
+    public Order checkout(int userId)
+    {
+        // Get everything in the user's cart
+        ShoppingCart cart = shoppingCartService.getByUserId(userId);
+
+        // You can't check out with an empty cart
+        if (cart.getItems().isEmpty())
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
+        }
+
+        return null; // Just for now, we'll return the real order later
+    }
+
 }
