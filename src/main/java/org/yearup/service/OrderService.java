@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Order;
 import org.yearup.models.ShoppingCart;
+import org.yearup.models.Profile;
+import java.time.LocalDateTime;
 
 // Turns a customer's cart into an order
 @Service
@@ -41,8 +43,20 @@ public class OrderService
         {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
         }
+        // Get the user's profile, because it has their address
+        Profile profile = profileService.getByUserId(userId);
+
+        // Start a new order and fill it in
+        Order order = new Order();
+        order.setUserId(userId);
+        order.setDate(LocalDateTime.now());
+        order.setAddress(profile.getAddress());
+        order.setCity(profile.getCity());
+        order.setState(profile.getState());
+        order.setZip(profile.getZip());
 
         return null; // Just for now, we'll return the real order later
     }
+
 
 }
