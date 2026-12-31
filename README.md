@@ -116,6 +116,43 @@ The starter project came with login and register, the product endpoints, most of
 - **Test:** `update_shouldSave_newStock`
 
 ---
+## Interesting piece of code: adding to the cart
+
+```java
+public ShoppingCart addProduct(int userId, int productId)
+{
+    // Is this product already in this user's cart? If not, item is null.
+    CartItem item = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+    if (item == null)
+    {
+        // Not there yet, so make a new line. The quantity starts at 1.
+        item = new CartItem();
+        item.setUserId(userId);
+        item.setProductId(productId);
+    }
+    else
+    {
+        // Already there, so add 1 instead of making a second line
+        item.setQuantity(item.getQuantity() + 1);
+    }
+
+    shoppingCartRepository.save(item);
+    return getByUserId(userId);
+}
+```
+
+**Why I like it:** one small question keeps the cart clean. Adding the same hoodie twice gives you one line with a quantity of 2, not two separate lines. It also returns the whole cart, so the website can show the new total right away.
+
+---
+
+## What's next
+
+- See your past orders
+- Cancel an order
+- Lower the stock when someone checks out, and stop orders for items that are sold out
+
+---
 
 ## Run it yourself
 
