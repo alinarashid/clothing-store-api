@@ -27,15 +27,14 @@ import java.security.Principal;
 @CrossOrigin
 // This is on the class, so it covers every method below. Not logged in means a 401.
 @PreAuthorize("isAuthenticated()")
-public class ShoppingCartController
-{
+public class ShoppingCartController {
     // The services this controller asks for help
     private ShoppingCartService shoppingCartService;
     private UserService userService;
 
     // Spring hands us both services when the app starts
     @Autowired
-    public ShoppingCartController(ShoppingCartService shoppingCartService,UserService userService){
+    public ShoppingCartController(ShoppingCartService shoppingCartService, UserService userService) {
         this.shoppingCartService = shoppingCartService;
         this.userService = userService;
     }
@@ -43,8 +42,7 @@ public class ShoppingCartController
     // GET /cart
     // View the cart
     @GetMapping("")
-    public ShoppingCart getCart(Principal principal)
-    {
+    public ShoppingCart getCart(Principal principal) {
         // Use the username to find the user, so we have their ID
         String userName = principal.getName();
         User user = userService.getByUserName(userName);
@@ -56,8 +54,7 @@ public class ShoppingCartController
     // POST /cart/products/15
     // Add one of product 15 to the cart
     @PostMapping("products/{productId}")
-    public ResponseEntity<ShoppingCart> addProduct(@PathVariable int productId, Principal principal)
-    {
+    public ResponseEntity<ShoppingCart> addProduct(@PathVariable int productId, Principal principal) {
         // Find out who is logged in
         User user = userService.getByUserName(principal.getName());
 
@@ -71,8 +68,7 @@ public class ShoppingCartController
     // PUT /cart/products/15
     // Set the quantity of product 15. The body has the new number, like { "quantity": 5 }
     @PutMapping("products/{productId}")
-    public ShoppingCart updateProduct(@PathVariable int productId, @RequestBody ShoppingCartItem item, Principal principal)
-    {
+    public ShoppingCart updateProduct(@PathVariable int productId, @RequestBody ShoppingCartItem item, Principal principal) {
         // Find out who is logged in
         User user = userService.getByUserName(principal.getName());
 
@@ -82,8 +78,7 @@ public class ShoppingCartController
     // DELETE /cart/products/15
     // Remove only product 15 from the cart
     @DeleteMapping("products/{productId}")
-    public ShoppingCart removeProduct(@PathVariable int productId, Principal principal)
-    {
+    public ShoppingCart removeProduct(@PathVariable int productId, Principal principal) {
         // Find out who is logged in
         User user = userService.getByUserName(principal.getName());
 
@@ -93,8 +88,7 @@ public class ShoppingCartController
     // DELETE /cart
     // Remove everything from the cart
     @DeleteMapping("")
-    public ShoppingCart clearCart(Principal principal)
-    {
+    public ShoppingCart clearCart(Principal principal) {
         // Find out who is logged in
         User user = userService.getByUserName(principal.getName());
 
