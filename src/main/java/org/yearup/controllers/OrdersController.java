@@ -9,7 +9,12 @@ import org.yearup.service.UserService;
 
 import java.security.Principal;
 
-// Handles checkout requests from the website
+// OrdersController: takes the checkout request, POST /orders.
+//
+// What it does: turns the logged-in user's cart into an order.
+// Who can use it: anyone who is logged in.
+// Good to know: nothing is sent in the body. The API already has the cart and the address.
+// The path:     Request -> OrdersController -> OrderService -> Repositories -> MySQL
 @RestController
 @RequestMapping("orders")
 @CrossOrigin
