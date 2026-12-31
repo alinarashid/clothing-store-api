@@ -13,40 +13,48 @@ import org.yearup.service.UserService;
 
 import java.security.Principal;
 
+// ShoppingCartController: takes every request that starts with /cart.
+//
+// What it does: view the cart, add, change the quantity, remove one product, and clear.
+// Who can use it: anyone who is logged in, and they only ever see their own cart.
+// The path:     Request -> ShoppingCartController -> ShoppingCartService -> Repository -> MySQL
+//
+// Every method does the same two things:
+//   1. Find out who is logged in. Principal holds the username from their token.
+//   2. Ask the service to do the work, and send back the whole cart.
 @RestController
 @RequestMapping("cart")
 @CrossOrigin
+// This is on the class, so it covers every method below. Not logged in means a 401.
 @PreAuthorize("isAuthenticated()")
 public class ShoppingCartController
 {
-    // a shopping cart controller depends on the service layer
+    // The services this controller asks for help
     private ShoppingCartService shoppingCartService;
     private UserService userService;
 
+    // Spring hands us both services when the app starts
     @Autowired
     public ShoppingCartController(ShoppingCartService shoppingCartService,UserService userService){
         this.shoppingCartService = shoppingCartService;
         this.userService = userService;
     }
 
+    // GET /cart
+    // View the cart
     @GetMapping("")
-    // each method in this controller requires a Principal object as a parameter
     public ShoppingCart getCart(Principal principal)
     {
-        // get the currently logged in username
+        // Use the username to find the user, so we have their ID
         String userName = principal.getName();
-        // find database user by username
         User user = userService.getByUserName(userName);
         int userId = user.getId();
 
-        // use the shoppingCartService to get all items in the cart and return the cart
         return shoppingCartService.getByUserId(userId);
     }
 
-    // add a POST method to add a product to the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be added)
-    // return the updated cart with status 201 Created
-
+    // POST /cart/products/15
+    // Add one of product 15 to the cart
     @PostMapping("products/{productId}")
     public ResponseEntity<ShoppingCart> addProduct(@PathVariable int productId, Principal principal)
     {
@@ -56,44 +64,40 @@ public class ShoppingCartController
         // Add the product to their cart
         ShoppingCart cart = shoppingCartService.addProduct(user.getId(), productId);
 
+        // Send back 201 Created, with the updated cart
         return ResponseEntity.status(HttpStatus.CREATED).body(cart);
     }
 
-    // add a PUT method to update an existing product in the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
-    // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
-
+    // PUT /cart/products/15
+    // Set the quantity of product 15. The body has the new number, like { "quantity": 5 }
     @PutMapping("products/{productId}")
     public ShoppingCart updateProduct(@PathVariable int productId, @RequestBody ShoppingCartItem item, Principal principal)
     {
         // Find out who is logged in
         User user = userService.getByUserName(principal.getName());
 
-        // Update the quantity and return the cart
         return shoppingCartService.updateQuantity(user.getId(), productId, item.getQuantity());
     }
 
-
+    // DELETE /cart/products/15
+    // Remove only product 15 from the cart
     @DeleteMapping("products/{productId}")
     public ShoppingCart removeProduct(@PathVariable int productId, Principal principal)
     {
         // Find out who is logged in
         User user = userService.getByUserName(principal.getName());
 
-        // Remove the product and return the updated cart
         return shoppingCartService.removeProduct(user.getId(), productId);
     }
 
-    // add a DELETE method to clear all products from the current users cart
-    // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
-
+    // DELETE /cart
+    // Remove everything from the cart
     @DeleteMapping("")
     public ShoppingCart clearCart(Principal principal)
     {
         // Find out who is logged in
         User user = userService.getByUserName(principal.getName());
 
-        // Clear their cart and return it empty
         return shoppingCartService.clearCart(user.getId());
     }
 }
