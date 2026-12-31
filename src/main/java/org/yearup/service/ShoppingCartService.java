@@ -7,6 +7,8 @@ import org.yearup.models.Product;
 import org.yearup.models.ShoppingCart;
 import org.yearup.models.ShoppingCartItem;
 import org.yearup.repository.ShoppingCartRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -64,6 +66,11 @@ public class ShoppingCartService {
     // Add one of a product to the cart.
     // Look first, then decide: make a new line, or add 1 to the one that's there.
     public ShoppingCart addProduct(int userId, int productId) {
+
+        // You can't add a product that doesn't exist, so send a 404
+        if (productService.getById(productId) == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found.");
+
         // Is this product already in this user's cart? If not, item is null.
         // We check the user too, so we never touch someone else's cart.
         CartItem item = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
@@ -99,20 +106,25 @@ public class ShoppingCartService {
 
     // Set the exact quantity of a product, like changing 2 to 5.
     // This is different from addProduct, which always adds 1.
-    public ShoppingCart updateQuantity(int userId, int productId, int quantity) {
+    public ShoppingCart updateQuantity(int userId, int productId, int quantity)
+    {
         // Find the line for this user and product
         CartItem item = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
-        // If it isn't in the cart, there's nothing to change
-        if (item != null) {
-            if (quantity <= 0) {
-                // None left, so remove the line
-                shoppingCartRepository.delete(item);
-            } else {
-                // Save the new quantity
-                item.setQuantity(quantity);
-                shoppingCartRepository.save(item);
-            }
+        // You can't change something that isn't in the cart, so send a 404
+        if (item == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "That product isn't in your cart.");
+
+        if (quantity <= 0)
+        {
+            // None left, so remove the line
+            shoppingCartRepository.delete(item);
+        }
+        else
+        {
+            // Save the new quantity
+            item.setQuantity(quantity);
+            shoppingCartRepository.save(item);
         }
 
         return getByUserId(userId);

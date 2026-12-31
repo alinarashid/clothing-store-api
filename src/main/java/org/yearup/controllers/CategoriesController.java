@@ -61,6 +61,10 @@ public class CategoriesController {
     // Get every product in one category. We want products, so we ask the product service.
     @GetMapping("{categoryId}/products")
     public List<Product> getProductsById(@PathVariable int categoryId) {
+        // Check that the category exists first
+        if (categoryService.getById(categoryId) == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
         return productService.listByCategoryId(categoryId);
     }
 
