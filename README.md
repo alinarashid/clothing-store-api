@@ -121,6 +121,10 @@ The starter project came with login and register, the product endpoints, most of
 ```java
 public ShoppingCart addProduct(int userId, int productId)
 {
+    // You can't add a product that doesn't exist, so send a 404
+    if (productService.getById(productId) == null)
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found.");
+    
     // Is this product already in this user's cart? If not, item is null.
     CartItem item = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
